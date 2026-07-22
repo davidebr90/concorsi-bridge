@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="it" class="is-locked">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Concorsi Italia — tutti i bandi e i concorsi pubblici aperti, regione per regione, con filtri per requisiti. Fonte: inPA.">
+  <title>Concorsi Italia · Bandi e concorsi pubblici regione per regione</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <!-- ?v=... = cache-busting: aggiornare la versione a ogni deploy (vedi README) -->
+  <link rel="stylesheet" href="css/style.css?v=20260722p">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23a4161a'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>CI</text></svg>">
+</head>
+<body>
+
+  <!-- ===================== LOGIN ===================== -->
+  <div id="login-screen" class="login-screen">
+    <form id="login-form" class="login-card" autocomplete="off">
+      <span class="brand-logo login-logo" aria-hidden="true">CI</span>
+      <h1>Concorsi Italia</h1>
+      <p class="login-sub">Area riservata — accedi per consultare i bandi</p>
+      <label class="f-label" for="login-user">Utente</label>
+      <input class="f-input" id="login-user" type="text" required autocomplete="username" autocapitalize="none">
+      <label class="f-label" for="login-pass">Password</label>
+      <input class="f-input" id="login-pass" type="password" required autocomplete="current-password">
+      <label class="s-check login-remember"><input type="checkbox" id="login-remember" checked> Ricordami su questo dispositivo</label>
+      <p id="login-error" class="login-error" hidden>Credenziali non valide, riprova.</p>
+      <button type="submit" class="btn-apply login-submit">Entra ›</button>
+    </form>
+  </div>
+
+  <!-- Barra istituzionale -->
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <span>Portale bridge dei concorsi pubblici</span>
+      <a href="https://www.inpa.gov.it" target="_blank" rel="noopener">Fonte dati: inPA.gov.it ↗</a>
+    </div>
+  </div>
+
+  <!-- Header principale -->
+  <header class="header">
+    <div class="container header-inner">
+      <a class="brand" href="#/" aria-label="Concorsi Italia — torna alla mappa">
+        <span class="brand-logo" aria-hidden="true">CI</span>
+        <span class="brand-text">
+          <strong>Concorsi Italia</strong>
+          <small>Bandi e concorsi pubblici, regione per regione</small>
+        </span>
+      </a>
+      <div class="header-right">
+        <div class="header-meta" id="header-meta"></div>
+        <div id="api-indicators" class="api-indicators" aria-label="Stato collegamenti API">
+          <button class="api-chip" id="api-ds" type="button" title="DeepSeek: stato collegamento">
+            <i class="api-dot"></i>DS<em id="api-ds-extra"></em>
+          </button>
+          <button class="api-chip" id="api-gm" type="button" title="Gemini: stato collegamento">
+            <i class="api-dot"></i>GM<em id="api-gm-extra"></em>
+          </button>
+        </div>
+        <div class="theme-picker">
+          <button id="btn-theme" class="btn-settings" aria-label="Tema colore" title="Tema colore">🎨</button>
+          <div id="theme-menu" class="theme-menu" hidden>
+            <button data-theme="rosso"><i style="background:#a4161a"></i>Rosso</button>
+            <button data-theme="blu"><i style="background:#1465b3"></i>Blu</button>
+            <button data-theme="verde"><i style="background:#1a7f4d"></i>Verde</button>
+            <button data-theme="ambra"><i style="background:#b3610b"></i>Ambra</button>
+            <button data-theme="ardesia"><i style="background:#37546e"></i>Ardesia</button>
+          </div>
+        </div>
+        <button id="btn-settings" class="btn-settings" aria-label="Impostazioni" title="Impostazioni">⚙</button>
+        <button id="btn-logout" class="btn-settings" aria-label="Esci" title="Esci" hidden>⏻</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ===================== SCHERMATA MAPPA ===================== -->
+    <section id="screen-map" class="screen screen-map is-active" aria-label="Mappa d'Italia">
+      <div class="hero">
+        <div class="container">
+          <h1>Trova il tuo concorso pubblico</h1>
+          <p class="hero-sub">Tocca una regione sulla mappa — oppure scegli tutta Italia o i bandi senza destinazione definita — e vedi i bandi aperti in ordine di scadenza, dalla più vicina alla più lontana.</p>
+          <div class="hero-stats" id="hero-stats" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="container quick-actions" aria-label="Scelte rapide">
+        <button class="qa-card" data-region="__all__">
+          <span class="qa-icon" aria-hidden="true">🇮🇹</span>
+          <span class="qa-text">
+            <strong>Tutta Italia</strong>
+            <small>Tutti i bandi aperti, in ordine di scadenza</small>
+          </span>
+          <span class="qa-count" id="count-all"></span>
+          <span class="qa-arrow" aria-hidden="true">›</span>
+        </button>
+        <button class="qa-card qa-card--nd" data-region="__nd__" id="qa-nd">
+          <span class="qa-icon" aria-hidden="true">📍</span>
+          <span class="qa-text">
+            <strong>Tutta Italia — Destinazione non definita</strong>
+            <small>Bandi senza sede indicata: la destinazione è nel bando</small>
+          </span>
+          <span class="qa-count" id="count-nd"></span>
+          <span class="qa-arrow" aria-hidden="true">›</span>
+        </button>
+      </div>
+
+      <div class="container map-layout">
+        <div class="map-wrap">
+          <div id="map-tooltip" class="map-tooltip" role="status" aria-hidden="true"></div>
+          <div id="italy-view" class="italy-view">
+            <svg id="italy-map" role="group" aria-label="Mappa delle regioni italiane: seleziona una regione per vedere le province"></svg>
+            <p class="map-legend">
+              <span class="legend-swatch l1"></span> meno bandi
+              <span class="legend-bar" aria-hidden="true"></span>
+              <span class="legend-swatch l5"></span> più bandi
+            </p>
+          </div>
+          <!-- Zoom regione: suddivisione in province -->
+          <div id="region-zoom" class="region-zoom" hidden>
+            <div class="region-zoom-head">
+              <button id="btn-zoom-back" class="btn-back" type="button">‹ Italia</button>
+              <strong id="region-zoom-title"></strong>
+              <button id="btn-zoom-all" class="btn-zoom-all" type="button">Tutti i bandi ›</button>
+            </div>
+            <svg id="province-map" role="group" aria-label="Province della regione: seleziona una provincia per filtrare i bandi"></svg>
+            <p class="map-hint">Clicca una provincia per vedere i suoi bandi</p>
+          </div>
+        </div>
+
+        <div class="region-panel">
+          <div id="region-panel-main">
+            <div class="region-sort" role="group" aria-label="Ordinamento regioni">
+              <span class="region-sort-label">Ordina le regioni per</span>
+              <div class="sort-seg">
+                <button id="sort-nome" class="sort-btn" data-sort="nome" aria-pressed="true">Nome <span class="sort-arrow">↓</span></button>
+                <button id="sort-count" class="sort-btn" data-sort="count" aria-pressed="false">N. bandi <span class="sort-arrow">↓</span></button>
+              </div>
+            </div>
+            <nav class="region-list" aria-label="Elenco regioni">
+              <div id="region-pills"></div>
+            </nav>
+          </div>
+          <!-- Card delle province (compare in sincrono con lo zoom regione) -->
+          <div id="province-panel" hidden>
+            <span class="region-sort-label" id="province-panel-title"></span>
+            <nav id="province-pills" class="region-list" aria-label="Elenco province"></nav>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== SCHERMATA BANDI ===================== -->
+    <section id="screen-list" class="screen screen-list" aria-label="Elenco bandi" hidden>
+      <div class="listbar">
+        <div class="container listbar-inner">
+          <button id="btn-back" class="btn-back" aria-label="Torna alla mappa">‹ Mappa</button>
+          <h2 id="list-title">Bandi</h2>
+          <div id="cols-switch" class="cols-switch" role="group" aria-label="Numero di colonne">
+            <button data-cols="1" aria-pressed="true" title="Una colonna"><span></span></button>
+            <button data-cols="2" aria-pressed="false" title="Due colonne"><span></span><span></span></button>
+            <button data-cols="3" aria-pressed="false" title="Tre colonne (filtri a scomparsa)"><span></span><span></span><span></span></button>
+          </div>
+          <button id="btn-filtri" class="btn-filtri" aria-expanded="false" aria-controls="filters">
+            Filtri <span id="filters-badge" class="filters-badge" hidden></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="container list-layout">
+
+        <!-- Filtri -->
+        <aside id="filters" class="filters" aria-label="Filtri di ricerca">
+          <button id="btn-side-expand" class="side-expand" type="button" aria-label="Espandi filtri">
+            <span class="side-expand-icon">»</span>
+            <span class="side-expand-label">Filtri</span>
+          </button>
+          <div class="filters-head">
+            <strong>Filtri</strong>
+            <button id="btn-side-toggle" class="side-toggle" type="button" hidden aria-label="Comprimi filtri" title="Comprimi (3 colonne)">«</button>
+            <button id="btn-reset" class="btn-reset">Azzera</button>
+            <button id="btn-close-filters" class="btn-close-filters" aria-label="Chiudi filtri">✕</button>
+          </div>
+
+          <label class="f-label" for="f-testo">Cerca nel bando</label>
+          <input type="search" id="f-testo" class="f-input" placeholder="Es. infermiere, comune, istruttore…" autocomplete="off">
+
+          <label class="f-label" for="f-luogo">Comune o località</label>
+          <input type="search" id="f-luogo" class="f-input" list="dl-luoghi" placeholder="Es. Bari, Guardia Perticara…" autocomplete="off">
+          <datalist id="dl-luoghi"></datalist>
+
+          <fieldset class="f-group">
+            <legend>Titolo di studio</legend>
+            <div id="f-titoli" class="chips"></div>
+          </fieldset>
+
+          <fieldset class="f-group">
+            <legend>Altri requisiti</legend>
+            <div id="f-requisiti" class="chips"></div>
+          </fieldset>
+
+          <label class="f-label" for="f-categoria">Tipo di procedura</label>
+          <select id="f-categoria" class="f-input"></select>
+
+          <label class="f-label" for="f-prova">Modalità di selezione</label>
+          <select id="f-prova" class="f-input"></select>
+
+          <label class="f-label" for="f-scadenza">Scadenza entro</label>
+          <select id="f-scadenza" class="f-input">
+            <option value="">Qualsiasi data</option>
+            <option value="7">7 giorni</option>
+            <option value="15">15 giorni</option>
+            <option value="30">30 giorni</option>
+            <option value="60">60 giorni</option>
+          </select>
+
+          <label class="f-label" for="f-posti">Posti disponibili</label>
+          <select id="f-posti" class="f-input">
+            <option value="">Qualsiasi numero</option>
+            <option value="2">Almeno 2</option>
+            <option value="5">Almeno 5</option>
+            <option value="10">Almeno 10</option>
+          </select>
+
+          <label class="f-label" for="f-ordine">Ordina per</label>
+          <select id="f-ordine" class="f-input">
+            <option value="scadenza">Scadenza più vicina</option>
+            <option value="recenti">Pubblicati di recente</option>
+            <option value="posti">Più posti disponibili</option>
+          </select>
+
+          <button id="btn-apply" class="btn-apply">Mostra risultati</button>
+        </aside>
+        <div id="filters-overlay" class="filters-overlay" hidden></div>
+
+        <!-- Risultati -->
+        <div class="results">
+          <div class="results-head">
+            <p id="results-count" class="results-count" aria-live="polite"></p>
+            <button id="ai-status" class="ai-status" type="button" title="Stato semplificazione AI"></button>
+          </div>
+          <p id="ai-notice" class="ai-notice" hidden></p>
+          <div id="results-list" class="results-list"></div>
+          <div id="scroll-sentinel" aria-hidden="true"></div>
+          <button id="btn-more" class="btn-more" hidden>Carica altri bandi</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <button id="btn-top" class="btn-top" aria-label="Torna in cima" hidden>↑</button>
+
+  <!-- ===================== IMPOSTAZIONI ===================== -->
+  <div id="settings-overlay" class="settings-overlay" hidden></div>
+  <aside id="settings" class="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+    <div class="filters-head">
+      <strong id="settings-title">Impostazioni</strong>
+      <button id="btn-close-settings" class="btn-close-filters" aria-label="Chiudi impostazioni">✕</button>
+    </div>
+
+    <p class="settings-intro">Con una chiave API, titoli e descrizioni delle card vengono riscritti in linguaggio semplice. Le chiavi restano <strong>solo in questo browser e su questo dominio</strong>: non vengono salvate sul server né condivise con altri dispositivi o utenti. Per semplificare le card <strong>per tutti i visitatori</strong> usa la configurazione server-side (<code>concorsi-config.php</code> + cron, vedi README).</p>
+
+    <fieldset class="f-group">
+      <legend>Provider AI</legend>
+      <div class="chips" id="s-provider">
+        <button class="chip" data-p="deepseek" aria-pressed="true">DeepSeek</button>
+        <button class="chip" data-p="gemini" aria-pressed="false">Gemini</button>
+      </div>
+    </fieldset>
+
+    <div id="s-deepseek">
+      <label class="f-label" for="s-ds-key">Chiave API DeepSeek</label>
+      <input type="password" id="s-ds-key" class="f-input" placeholder="sk-…" autocomplete="off" spellcheck="false">
+      <label class="f-label" for="s-ds-model">Modello DeepSeek</label>
+      <select id="s-ds-model" class="f-input">
+        <option value="deepseek-v4-flash">deepseek-v4-flash (economico)</option>
+        <option value="deepseek-v4-pro">deepseek-v4-pro</option>
+      </select>
+    </div>
+
+    <div id="s-gemini" hidden>
+      <label class="f-label" for="s-gm-key">Chiave API Gemini</label>
+      <input type="password" id="s-gm-key" class="f-input" placeholder="AIza…" autocomplete="off" spellcheck="false">
+      <label class="f-label" for="s-gm-model">Modello Gemini</label>
+      <select id="s-gm-model" class="f-input"></select>
+      <div class="s-model-note">
+        <span id="s-gm-models-info">Se la quota gratuita si esaurisce, passo da solo al modello successivo in lista.</span>
+        <button id="s-gm-refresh" class="btn-reset" type="button">↻ Aggiorna elenco da Google</button>
+      </div>
+
+      <label class="f-label" for="s-slow">Attesa massima Gemini prima della riserva (secondi)</label>
+      <input type="number" id="s-slow" class="f-input" min="2" max="30" step="1" value="8">
+      <div class="s-model-note">
+        <span id="s-speed-info">Se Gemini non risponde entro questo tempo passo a DeepSeek per la sessione.</span>
+        <button id="btn-gm-speed" class="btn-reset" type="button">⏱ Misura velocità reale</button>
+      </div>
+    </div>
+
+    <label class="s-check"><input type="checkbox" id="s-auto" checked> Semplifica automaticamente le card visibili</label>
+
+    <label class="s-check"><input type="checkbox" id="s-demo-enable"> Consenti l'accesso demo pubblico (?demo=1)</label>
+    <p class="s-hint" id="s-demo-info">Interruttore globale salvato sul server: chi apre l'URL con ?demo=1 entra senza login, con AI disattivata e modale esplicativa. Richiede il token di sincronizzazione.</p>
+
+    <label class="f-label" for="s-prefetch">Card pre-semplificate oltre lo schermo</label>
+    <input type="number" id="s-prefetch" class="f-input" min="0" max="60" step="1" value="15">
+    <p class="s-hint">Quante card sotto il viewport vengono semplificate in anticipo, così scorrendo sono già pronte. 0 = solo quelle visibili.</p>
+
+    <div class="s-actions">
+      <button id="btn-test-ai" class="btn-back">Prova collegamento</button>
+      <button id="btn-save-settings" class="btn-filtri btn-save">Salva</button>
+    </div>
+    <p id="s-status" class="s-status" aria-live="polite"></p>
+
+    <div class="s-cache">
+      <span id="s-cache-info"></span>
+      <button id="btn-clear-cache" class="btn-reset">Svuota cache</button>
+    </div>
+  </aside>
+
+  <footer class="footer">
+    <div class="container">
+      <p><strong>Concorsi Italia</strong> è un portale indipendente non affiliato alla Pubblica Amministrazione: fa da ponte verso i bandi ufficiali pubblicati su <a href="https://www.inpa.gov.it" target="_blank" rel="noopener">inPA — Portale del reclutamento</a>. Verifica sempre requisiti e scadenze sul bando ufficiale.</p>
+      <p id="footer-updated"></p>
+      <p class="footer-credits">Mappe: <a href="https://github.com/VictorCazanave/svg-maps" target="_blank" rel="noopener">svg-maps</a> di Victor Cazanave (CC-BY-4.0) e confini provinciali da <a href="https://github.com/openpolis/geojson-italy" target="_blank" rel="noopener">openpolis/geojson-italy</a> (CC-BY-4.0). I requisiti contrassegnati con «stima» sono dedotti automaticamente dal profilo ricercato.</p>
+    </div>
+  </footer>
+
+  <!-- ===================== MODALE DEMO ===================== -->
+  <div id="demo-overlay" class="settings-overlay" hidden></div>
+  <div id="demo-modal" class="demo-modal" role="dialog" aria-modal="true" aria-labelledby="demo-title" hidden>
+    <span class="brand-logo demo-logo" aria-hidden="true">CI</span>
+    <h2 id="demo-title">Versione demo</h2>
+    <p>Stai esplorando la <strong>demo pubblica</strong> di Concorsi Italia: accesso libero, dati dei bandi da uno snapshot di esempio (non aggiornati in tempo reale).</p>
+    <p>Le funzioni <strong>AI</strong> (semplificazione automatica delle card) <strong>non sono attive</strong> in questa installazione: richiedono chiavi API proprie (Gemini/DeepSeek) da configurare in una installazione <strong>self-hosted</strong> — istruzioni nel repository.</p>
+    <p class="demo-repo"><a href="https://github.com/davidebr90/concorsi-bridge" target="_blank" rel="noopener">📦 Codice sorgente e guida su GitHub ↗</a></p>
+    <button id="btn-demo-close" class="btn-apply demo-close" type="button">Ho capito, esplora la demo ›</button>
+  </div>
+
+  <script src="js/auth.js?v=20260722p"></script>
+  <script type="module" src="js/app.js?v=20260722p"></script>
+</body>
+</html>

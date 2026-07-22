@@ -1,0 +1,14 @@
+# Dati sensibili e locali: MAI nel repository
+concorsi-config.php
+scripts/config.local.php
+data/ai-cache.json
+data/sync.lock
+
+# bundle CA solo per PHP locale Windows (scaricabile da https://curl.se/ca/cacert.pem)
+scripts/cacert.pem
+
+# file grezzo di lavorazione della mappa
+assets/italy-map-raw.js
+
+# stato del portale scritto dal server (interruttore demo)
+data/portal.json
