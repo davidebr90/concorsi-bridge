@@ -2,15 +2,15 @@
 
 // Le query ?v=... invalidano la cache del browser a ogni release:
 // tenere la versione allineata a quella di index.html
-import ITALY from '../assets/italy-map.js?v=20260722p';
-import * as AI from './ai.js?v=20260722p';
+import ITALY from '../assets/italy-map.js?v=20260722q';
+import * as AI from './ai.js?v=20260722q';
 
 // La geometria delle province è opzionale: se il file manca sull'hosting il
 // portale funziona lo stesso (click regione → lista diretta) invece di morire
 // sull'import fallito. Import dinamico con riserva.
 let PROVMAP = {};
 try {
-  PROVMAP = (await import('../assets/italy-province.js?v=20260722p')).default;
+  PROVMAP = (await import('../assets/italy-province.js?v=20260722q')).default;
 } catch {
   console.warn('[mappa] assets/italy-province.js non disponibile: zoom province disattivato');
 }
