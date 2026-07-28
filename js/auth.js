@@ -28,6 +28,7 @@
     { hash: 'e50888e9db3496644d2f50239a4375743abec1f82a683713c8c7567a26a12eb5', role: 'user' },  // cosimo
     { hash: 'b6d4cfa4f45b9b91a61d66d4e75b131382b9eab1666feb96f653bde2d8e872d1', role: 'user' },  // enel
     { hash: 'b1b45321035308185faad67d4d213a82da9dc190c4a265a5414782ac13e38681', role: 'user' },  // giuseppe
+    { hash: '720b306aa4932acb4ed796ad41c532f0234d3481f02b0e9aa67e61ab9575e252', role: 'user' },  // alessio
     { hash: 'a0b582650fc98da7afa459f6bf4829fb8924c292806113c81e0a1cd324f739e2', role: 'admin' }, // davide
   ];
   const STORE_KEY = 'ci_auth_v1';
